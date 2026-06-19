@@ -17,16 +17,16 @@ import subprocess
 
 class RCSettings(bpy.types.PropertyGroup):
     rc_executable_path: bpy.props.StringProperty(
-        name="RC Executable Path",
-        description="Path to Reality Capture executable",
-        default="C:\\Program Files\\Capturing Reality\\RealityCapture\\RealityCapture.exe" if platform.system() == "Windows" else "",
-        subtype = 'FILE_PATH'    
+        name="RealityScan Executable Path",
+        description="Path to the RealityScan executable",
+        default="C:\\Program Files\\Epic Games\\RealityScan_2.1\\RealityScan.exe" if platform.system() == "Windows" else "",
+        subtype = 'FILE_PATH'
     ) # type: ignore
 
 
     project_path: bpy.props.StringProperty(
         name="Project Path",
-        description="Path to the Reality Capture project file",
+        description="Path to the RealityScan project file (.rsproj)",
         default="",
         subtype = 'FILE_PATH'
     ) # type: ignore
@@ -101,10 +101,10 @@ class OBJECT_OT_ImportOBJ(bpy.types.Operator):
     def execute(self, context):
         settings = context.scene.rc_settings
         obj_files = [f for f in os.listdir(settings.exchange_folder) if f.endswith('.obj')]
-        
+
         for obj_file in obj_files:
-            bpy.ops.import_scene.obj(filepath=os.path.join(settings.exchange_folder, obj_file))
-        
+            bpy.ops.wm.obj_import(filepath=os.path.join(settings.exchange_folder, obj_file))
+
         self.report({'INFO'}, "Import completed")
         return {'FINISHED'}
 
@@ -115,9 +115,9 @@ class OBJECT_OT_ExportCleanedOBJ(bpy.types.Operator):
     def execute(self, context):
         settings = context.scene.rc_settings
         export_path = os.path.join(settings.exchange_folder, "cleaned.obj")
-        
-        bpy.ops.export_scene.obj(filepath=export_path)
-        
+
+        bpy.ops.wm.obj_export(filepath=export_path)
+
         self.report({'INFO'}, f"Cleaned OBJ exported to {export_path}")
         return {'FINISHED'}
 
@@ -254,12 +254,12 @@ class ImportReconstructionRegion(bpy.types.Operator, ImportHelper):
     """Importa una ReconstructionRegion e la disegna come geometria"""
     bl_idname = "import.reconstruction_region"
     bl_label = "Import Reconstruction Region"
-    
+
     # ImportHelper mixin class uses this
-    filename_ext = ".rcbox"
+    filename_ext = ".rsbox"
 
     filter_glob: StringProperty(
-        default="*.rcbox",
+        default="*.rsbox;*.rcbox",
         options={'HIDDEN'},
         maxlen=255,  # Max internal buffer length, longer would be clamped.
     ) # type: ignore
